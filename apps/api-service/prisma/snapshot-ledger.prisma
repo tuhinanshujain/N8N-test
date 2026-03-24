@@ -1,0 +1,125 @@
+// Snapshot Ledger Database Schema
+// Stores metadata only - actual snapshots stored in MinIO
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../../../node_modules/.prisma/snapshot-ledger-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("SNAPSHOT_LEDGER_DATABASE_URL")
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+}
+
+enum VerificationStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+enum IncidentSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+// Metadata for snapshots stored in MinIO
+model RecordSnapshot {
+  id                String   @id @default(cuid())
+  
+  // Record identification
+  tableName         String   // e.g., "enquiries", "bookings"
+  recordId          String   // Original record ID from source database
+  databaseName      String   // e.g., "crm_db", "booking_db"
+  
+  // Snapshot metadata (actual data in MinIO)
+  minioObjectKey    String   // MinIO object path: "snapshots/{year}/{month}/{id}.json"
+  dataHash          String   // SHA-256 hash of snapshot data
+  previousHash      String?  // Hash of previous snapshot (blockchain chain)
+  snapshotSize      Int      // Size in bytes
+  
+  // Blockchain reference
+  blockchainTxId    String?  // Hyperledger Fabric transaction ID
+  blockchainStatus  String   @default("PENDING") // PENDING, QUEUED, WRITTEN, FAILED
+  blockchainError   String?  // Error message if blockchain write failed
+  
+  // Metadata
+  action            AuditAction
+  userId            String   // User who performed the action
+  agencyId          String   // Agency context
+  timestamp         DateTime @default(now())
+  
+  // Indexes for fast lookups
+  @@index([tableName, recordId])
+  @@index([databaseName])
+  @@index([blockchainStatus])
+  @@index([timestamp])
+  @@index([userId])
+  @@index([agencyId])
+  @@index([minioObjectKey])
+}
+
+// Tampering incidents detected during verification
+model TamperingIncident {
+  id                String            @id @default(cuid())
+  
+  // Incident details
+  tableName         String
+  recordId          String
+  databaseName      String
+  severity          IncidentSeverity  @default(HIGH)
+  
+  // What was tampered
+  expectedHash      String            // Hash from blockchain
+  actualHash        String            // Hash from current database
+  minioObjectKey    String            // Reference to snapshot in MinIO
+  
+  // Resolution
+  resolved          Boolean           @default(false)
+  resolvedAt        DateTime?
+  resolvedBy        String?
+  resolutionNotes   String?
+  rollbackApplied   Boolean           @default(false)
+  
+  // Metadata
+  detectedAt        DateTime          @default(now())
+  detectedBy        String            @default("SYSTEM")
+  verificationRunId String?
+  
+  verificationRun   VerificationRun?  @relation(fields: [verificationRunId], references: [id])
+  
+  @@index([tableName, recordId])
+  @@index([databaseName])
+  @@index([resolved])
+  @@index([detectedAt])
+  @@index([severity])
+}
+
+// Nightly verification runs
+model VerificationRun {
+  id                  String             @id @default(cuid())
+  
+  // Run details
+  status              VerificationStatus @default(PENDING)
+  startedAt           DateTime           @default(now())
+  completedAt         DateTime?
+  
+  // Statistics
+  totalRecordsChecked Int                @default(0)
+  tamperedRecords     Int                @default(0)
+  databasesChecked    String[]           // ["crm_db", "booking_db"]
+  
+  // Results
+  incidents           TamperingIncident[]
+  errorMessage        String?
+  
+  @@index([status])
+  @@index([startedAt])
+}

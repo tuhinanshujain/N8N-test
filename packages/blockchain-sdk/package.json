@@ -1,0 +1,22 @@
+{
+  "name": "@travnet/blockchain-sdk",
+  "private": true,
+  "version": "0.0.0",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "lint": "eslint src --ext .ts",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "ethers": "^6.13.2",
+    "web3": "^4.14.0"
+  },
+  "devDependencies": {
+    "tsup": "^8.3.5",
+    "typescript": "~5.8.2"
+  }
+}

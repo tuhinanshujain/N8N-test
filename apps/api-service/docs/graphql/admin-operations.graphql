@@ -1,0 +1,156 @@
+# UI: App Bootstrap after login
+query AdminBootstrap {
+  meContext {
+    agency {
+      id
+      name
+      onboardingStatus
+      onboardingCompletedAt
+    }
+    user {
+      keycloakSub
+      email
+      firstName
+      lastName
+      status
+      roles { id name }
+      permissions
+    }
+    preferences {
+      theme
+      language
+      region
+      timezone
+      density
+    }
+    security {
+      twoFactor {
+        enabled
+        status
+        method
+      }
+    }
+    routingHints {
+      shouldShowOnboarding
+    }
+  }
+}
+
+# UI: Settings/Enquiry -> Permission Matrix
+query SettingsPermissionMatrix($module: String) {
+  settingsPermissionMatrix(module: $module) {
+    module
+    actions
+    sections {
+      sectionKey
+      label
+      allowedActions
+      permissionKeys
+    }
+  }
+}
+
+# UI: Role Management -> Create Role
+mutation CreateRole {
+  createRole(input: {
+    name: "Support Admin"
+    description: "Support team access"
+    permissionKeys: [
+      "settings.general.view"
+      "settings.user_management.view"
+      "settings.role_management.view"
+      "settings.security_settings.view"
+    ]
+  }) {
+    id
+    agencyId
+    name
+    description
+    isSystem
+    permissionKeys
+    createdAt
+    updatedAt
+  }
+}
+
+# UI: Role Management -> Edit Role (prefill matrix)
+query GetRoleForEdit($id: ID!) {
+  role(id: $id) {
+    id
+    name
+    permissionKeys
+  }
+}
+
+# UI: Role Management -> Save Role Permissions
+mutation SetRolePermissions($roleId: ID!) {
+  setRolePermissions(
+    roleId: $roleId
+    permissionKeys: [
+      "settings.general.view"
+      "settings.general.edit"
+      "settings.security_settings.view"
+      "settings.security_settings.edit"
+    ]
+  ) {
+    id
+    name
+    permissionKeys
+    updatedAt
+  }
+}
+
+# UI: My Settings -> Preferences
+mutation UpdateMyPreferences {
+  updateMyPreferences(input: {
+    theme: dark
+    language: "en"
+    region: "IN"
+    timezone: "Asia/Kolkata"
+    density: compact
+  }) {
+    theme
+    language
+    region
+    timezone
+    density
+  }
+}
+
+# UI: My Settings -> Load Preferences
+query GetMyPreferences {
+  mePreferences {
+    theme
+    language
+    region
+    timezone
+    density
+  }
+}
+
+# UI: My Settings -> Enable 2FA
+mutation EnableMy2FA {
+  enableMy2FA {
+    enabled
+    status
+    method
+  }
+}
+
+# UI: My Settings -> 2FA Status
+query GetMy2FAStatus {
+  meTwoFactor {
+    enabled
+    status
+    method
+  }
+}
+
+# UI: Onboarding -> Complete
+mutation CompleteAgencyOnboarding {
+  completeAgencyOnboarding {
+    id
+    onboardingStatus
+    onboardingCompletedAt
+  }
+}

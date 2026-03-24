@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: travnet-system
+  labels:
+    name: travnet-system
+    purpose: infrastructure
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: travnet-app
+  labels:
+    name: travnet-app
+    purpose: application
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: travnet-blockchain
+  labels:
+    name: travnet-blockchain
+    purpose: blockchain

@@ -1,0 +1,60 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Orderers
+  - job_name: 'orderer1'
+    static_configs:
+      - targets: ['orderer1.travnet.com:9443']
+        labels:
+          service: 'orderer'
+          instance: 'orderer1'
+
+  - job_name: 'orderer2'
+    static_configs:
+      - targets: ['orderer2.travnet.com:9444']
+        labels:
+          service: 'orderer'
+          instance: 'orderer2'
+
+  - job_name: 'orderer3'
+    static_configs:
+      - targets: ['orderer3.travnet.com:9445']
+        labels:
+          service: 'orderer'
+          instance: 'orderer3'
+
+  # Org1 Peers
+  - job_name: 'peer0-org1'
+    static_configs:
+      - targets: ['peer0.org1.travnet.com:9446']
+        labels:
+          service: 'peer'
+          org: 'org1'
+          instance: 'peer0'
+
+  - job_name: 'peer1-org1'
+    static_configs:
+      - targets: ['peer1.org1.travnet.com:9447']
+        labels:
+          service: 'peer'
+          org: 'org1'
+          instance: 'peer1'
+
+  # Org2 Peers
+  - job_name: 'peer0-org2'
+    static_configs:
+      - targets: ['peer0.org2.travnet.com:9448']
+        labels:
+          service: 'peer'
+          org: 'org2'
+          instance: 'peer0'
+
+  - job_name: 'peer1-org2'
+    static_configs:
+      - targets: ['peer1.org2.travnet.com:9449']
+        labels:
+          service: 'peer'
+          org: 'org2'
+          instance: 'peer1'

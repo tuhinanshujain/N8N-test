@@ -1,0 +1,102 @@
+{
+  "name": "travnet-network",
+  "version": "1.0.0",
+  "client": {
+    "organization": "Org1",
+    "connection": {
+      "timeout": {
+        "peer": {
+          "endorser": "300"
+        },
+        "orderer": "300"
+      }
+    }
+  },
+  "organizations": {
+    "Org1": {
+      "mspid": "Org1MSP",
+      "peers": ["peer0-org1.questdigiflex.com"],
+      "certificateAuthorities": ["ca-org1.questdigiflex.com"]
+    },
+    "Org2": {
+      "mspid": "Org2MSP",
+      "peers": ["peer0-org2.questdigiflex.com"],
+      "certificateAuthorities": ["ca-org2.questdigiflex.com"]
+    }
+  },
+  "peers": {
+    "peer0-org1.questdigiflex.com": {
+      "url": "grpcs://peer0-org1.questdigiflex.com:443",
+      "tlsCACerts": {
+        "path": "./tls/tlsca-org1.pem"
+      },
+      "grpcOptions": {
+        "ssl-target-name-override": "peer0.org1.travnet.com",
+        "hostnameOverride": "peer0.org1.travnet.com",
+        "grpc.ssl_target_name_override": "peer0.org1.travnet.com",
+        "grpc.default_authority": "peer0.org1.travnet.com"
+      }
+    },
+    "peer0-org2.questdigiflex.com": {
+      "url": "grpcs://peer0-org2.questdigiflex.com:443",
+      "tlsCACerts": {
+        "path": "./tls/tlsca-org2.pem"
+      },
+      "grpcOptions": {
+        "ssl-target-name-override": "peer0.org2.travnet.com",
+        "hostnameOverride": "peer0.org2.travnet.com",
+        "grpc.ssl_target_name_override": "peer0.org2.travnet.com",
+        "grpc.default_authority": "peer0.org2.travnet.com"
+      }
+    }
+  },
+  "orderers": {
+    "orderer-service.questdigiflex.com": {
+      "url": "grpcs://orderer-service.questdigiflex.com:443",
+      "tlsCACerts": {
+        "path": "./tls/tlsca-orderer.pem"
+      },
+      "grpcOptions": {
+        "ssl-target-name-override": "orderer.travnet.com",
+        "hostnameOverride": "orderer.travnet.com",
+        "grpc.ssl_target_name_override": "orderer.travnet.com",
+        "grpc.default_authority": "orderer.travnet.com"
+      }
+    }
+  },
+  "channels": {
+    "audit-channel": {
+      "orderers": ["orderer-service.questdigiflex.com"],
+      "peers": {
+        "peer0-org1.questdigiflex.com": {
+          "endorsingPeer": true,
+          "chaincodeQuery": true,
+          "ledgerQuery": true,
+          "eventSource": true
+        },
+        "peer0-org2.questdigiflex.com": {
+          "endorsingPeer": true,
+          "chaincodeQuery": true,
+          "ledgerQuery": true,
+          "eventSource": true
+        }
+      }
+    }
+  },
+  "certificateAuthorities": {
+    "ca-org1.questdigiflex.com": {
+      "url": "https://ca-org1.questdigiflex.com:443",
+      "caName": "ca-org1",
+      "httpOptions": {
+        "verify": false
+      }
+    },
+    "ca-org2.questdigiflex.com": {
+      "url": "https://ca-org2.questdigiflex.com:443",
+      "caName": "ca-org2",
+      "httpOptions": {
+        "verify": false
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: fabric-adapter
+  namespace: travnet-blockchain
+spec:
+  selector:
+    app: fabric-adapter
+  ports:
+  - port: 7000
+    targetPort: 7000
+    name: http
+  type: ClusterIP

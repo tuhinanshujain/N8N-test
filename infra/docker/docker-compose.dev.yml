@@ -1,0 +1,99 @@
+# Development environment for blockchain audit system
+version: '3.8'
+
+services:
+  # Redis for BullMQ
+  redis:
+    image: redis:7-alpine
+    container_name: travnet-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # Audit Database
+  audit-db:
+    image: postgres:16-alpine
+    container_name: travnet-audit-db
+    environment:
+      POSTGRES_DB: audit_db
+      POSTGRES_USER: travnetuser
+      POSTGRES_PASSWORD: Travnet@1234
+    ports:
+      - "5433:5432"
+    volumes:
+      - audit-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U travnetuser -d audit_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # Enquiry Database
+  enquiry-db:
+    image: postgres:16-alpine
+    container_name: travnet-enquiry-db
+    environment:
+      POSTGRES_DB: enquiry_db
+      POSTGRES_USER: travnetuser
+      POSTGRES_PASSWORD: Travnet@1234
+    ports:
+      - "5434:5432"
+    volumes:
+      - enquiry-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U travnetuser -d enquiry_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # Itinerary Database
+  itinerary-db:
+    image: postgres:16-alpine
+    container_name: travnet-itinerary-db
+    environment:
+      POSTGRES_DB: itinerary_db
+      POSTGRES_USER: travnetuser
+      POSTGRES_PASSWORD: Travnet@1234
+    ports:
+      - "5435:5432"
+    volumes:
+      - itinerary-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U travnetuser -d itinerary_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # Fabric Adapter (Mock)
+  fabric-adapter:
+    build:
+      context: ../../apps/fabric-adapter
+      dockerfile: Dockerfile
+    container_name: travnet-fabric-adapter
+    ports:
+      - "3001:7000"
+    environment:
+      PORT: 7000
+      NODE_ENV: development
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:7000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  redis-data:
+  audit-db-data:
+  enquiry-db-data:
+  itinerary-db-data:
+
+networks:
+  default:
+    name: travnet-dev

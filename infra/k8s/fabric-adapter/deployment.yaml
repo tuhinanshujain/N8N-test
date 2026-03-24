@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fabric-adapter
+  namespace: travnet-blockchain
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fabric-adapter
+  template:
+    metadata:
+      labels:
+        app: fabric-adapter
+    spec:
+      containers:
+      - name: fabric-adapter
+        image: travnet/fabric-adapter:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 7000
+          name: http
+        env:
+        - name: NODE_ENV
+          value: "production"
+        - name: PORT
+          value: "7000"
+        - name: FABRIC_NETWORK_CONFIG
+          value: "/etc/fabric/connection-profile.json"
+        - name: FABRIC_CHANNEL_NAME
+          value: "travnet-channel"
+        - name: FABRIC_CHAINCODE_NAME
+          value: "travnet-cc"
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "64Mi"
+          limits:
+            cpu: "200m"
+            memory: "128Mi"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 7000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 7000
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          failureThreshold: 3

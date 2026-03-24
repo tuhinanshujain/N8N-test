@@ -1,0 +1,23 @@
+{
+  "name": "@travnet/security",
+  "private": true,
+  "version": "0.0.0",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "lint": "eslint src --ext .ts",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "crypto-js": "^4.2.0",
+    "argon2": "^0.41.1"
+  },
+  "devDependencies": {
+    "@types/crypto-js": "^4.2.2",
+    "tsup": "^8.3.5",
+    "typescript": "~5.8.2"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "travnet",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Travnet - Travel Agency Management Platform",
+  "packageManager": "npm@10.2.4",
+  "scripts": {
+    "build": "turbo build",
+    "dev": "turbo run dev --concurrency=20",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "clean": "turbo run clean",
+    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
+    "type-check": "turbo run type-check"
+  },
+  "devDependencies": {
+    "turbo": "^2.4.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.8.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

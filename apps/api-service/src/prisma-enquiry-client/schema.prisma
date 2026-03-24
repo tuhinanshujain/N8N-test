@@ -1,0 +1,732 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/prisma-enquiry-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("ENQUIRY_DATABASE_URL")
+}
+
+model Agency {
+  id                    String                     @id @default(cuid())
+  name                  String
+  email                 String?
+  phone                 String?
+  createdAt             DateTime                   @default(now())
+  domain                String                     @unique
+  onboardingStatus      AgencyOnboardingStatus     @default(NOT_STARTED)
+  onboardingCompletedAt DateTime?
+  onboarding            AgencyOnboarding?
+  users                 User[]
+  userPreferences       UserPreferences[]
+  securitySettings      AgencySecuritySettings?
+  generalSettings       AgencyGeneralSettings?
+  organizationProfile   AgencyOrganizationProfile?
+  businessInformation   AgencyBusinessInformation?
+  localeSettings        AgencyLocaleSettings?
+  brandingSettings      AgencyBrandingSettings?
+  bankingSettings       AgencyBankingSettings?
+  complianceDocuments   AgencyComplianceDocument[]
+  branches              AgencyBranch[]
+  roles                 Role[]
+  userRoleAssignments   UserRoleAssignment[]
+  userBranches          UserBranch[]
+  auditEvents           AuditEvent[]
+}
+
+model User {
+  id                 String                @id @default(cuid())
+  keycloakSub        String                @unique
+  email              String
+  name               String
+  firstName          String?
+  lastName           String?
+  phone              String?
+  addressLine1       String?
+  addressLine2       String?
+  gender             String?
+  status             UserStatus            @default(ACTIVE)
+  twoFactorStatus    TwoFactorStatus       @default(DISABLED)
+  authzVersion       Int                   @default(1)
+  role               UserRole              @default(AGENCY_USER)
+  agencyId           String
+  branchId           String?
+  lastActiveBranchId String?
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+  agency             Agency                @relation(fields: [agencyId], references: [id])
+  branch             AgencyBranch?         @relation(fields: [branchId], references: [id])
+  userBranches       UserBranch[]
+  userRoles          UserRoleAssignment[]
+  auditEvents        AuditEvent[]
+  securitySettings   UserSecuritySettings?
+
+  @@index([branchId])
+  @@index([lastActiveBranchId])
+}
+
+model AgencyOnboarding {
+  id                        String            @id @default(cuid())
+  agencyId                  String            @unique
+  step1CompletedAt          DateTime?
+  step2CompletedAt          DateTime?
+  step3CompletedAt          DateTime?
+  step4CompletedAt          DateTime?
+  completedAt               DateTime?
+  agencyName                String?
+  domain                    String?
+  timezone                  String?
+  currency                  String?
+  addressLine1              String?
+  addressLine2              String?
+  city                      String?
+  state                     String?
+  country                   String?
+  pincode                   String?
+  logoUrl                   String?
+  primaryContactName        String?
+  primaryContactEmail       String?
+  primaryContactPhone       String?
+  supportEmail              String?
+  brandColor                String?
+  brandLogoUrl              String?
+  invoicePrefix             String?
+  defaultMarkupType         MarkupType?
+  defaultMarkupValue        Float?
+  quotationValidityDays     Int?
+  enableWhatsAppLeadCapture Boolean?
+  enableEmailNotifications  Boolean?
+  whatsappProvider          WhatsAppProvider?
+  whatsappPhoneNumberId     String?
+  smtpHost                  String?
+  smtpPort                  Int?
+  smtpUser                  String?
+  paymentProvider           PaymentProvider?
+  paymentKeyId              String?
+  integrationsEncrypted     String?
+  integrationsMeta          Json?
+  createdAt                 DateTime          @default(now())
+  updatedAt                 DateTime          @updatedAt
+  registrationNumber        String?
+  tagline                   String?
+  servicesOffered           String[]          @default([])
+  regionsServed             String[]          @default([])
+  regionsAll                Boolean?
+  languagesSupported        String[]          @default([])
+  agency                    Agency            @relation(fields: [agencyId], references: [id])
+}
+
+model AgencySecuritySettings {
+  id                        String   @id @default(cuid())
+  agencyId                  String   @unique
+  passwordExpiryEnabled     Boolean  @default(false)
+  passwordExpiryDays        Int      @default(90)
+  passwordHistoryEnabled    Boolean  @default(false)
+  passwordHistoryCount      Int      @default(5)
+  loginNotificationsEnabled Boolean  @default(false)
+  sessionTimeoutMinutes     Int      @default(30)
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+  agency                    Agency   @relation(fields: [agencyId], references: [id])
+}
+
+model AgencyGeneralSettings {
+  id                   String   @id @default(cuid())
+  agencyId             String   @unique
+  agency               Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  defaultDashboardView String?
+  itemsPerPage         Int?
+  autoSaveForms        Boolean?
+  showTooltips         Boolean?
+  analyticsTracking    Boolean?
+  errorReporting       Boolean?
+  rememberLogin        Boolean?
+  enableAnimations     Boolean?
+  preloadData          Boolean?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@map("agency_general_settings")
+}
+
+model AgencyBranch {
+  id                String       @id @default(cuid())
+  agencyId          String
+  name              String
+  code              String
+  responsiblePerson String?
+  email             String?
+  phone             String?
+  location          String?
+  isActive          Boolean      @default(true)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  agency            Agency       @relation(fields: [agencyId], references: [id])
+  users             User[]
+  userBranches      UserBranch[]
+
+  @@unique([agencyId, code])
+  @@index([agencyId])
+}
+
+model UserBranch {
+  id             String       @id @default(cuid())
+  userId         String
+  branchId       String
+  agencyId       String
+  roleHint       String?
+  isActive       Boolean      @default(true)
+  lastActivityAt DateTime?
+  lastRoute      String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  user           User         @relation(fields: [userId], references: [keycloakSub])
+  branch         AgencyBranch @relation(fields: [branchId], references: [id])
+  agency         Agency       @relation(fields: [agencyId], references: [id])
+
+  @@unique([userId, branchId])
+  @@index([agencyId, branchId])
+  @@index([userId])
+}
+
+model AgencyOrganizationProfile {
+  id                  String   @id @default(cuid())
+  agencyId            String   @unique
+  agencyName          String
+  legalBusinessName   String
+  tradeName           String?
+  organizationType    String
+  yearOfEstablishment Int
+  description         String
+  website             String?
+  socialMediaLinks    Json?
+  certifications      String[] @default([])
+  awards              String[] @default([])
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  agency              Agency   @relation(fields: [agencyId], references: [id])
+}
+
+model AgencyBusinessInformation {
+  id                 String   @id @default(cuid())
+  agencyId           String   @unique
+  businessType       String
+  registrationNumber String?
+  taxId              String?
+  panNumber          String?
+  gstNumber          String?
+  bankAccountNumber  String?
+  bankName           String?
+  bankBranch         String?
+  ifscCode           String?
+  swiftCode          String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  agency             Agency   @relation(fields: [agencyId], references: [id])
+}
+
+model AgencyLocaleSettings {
+  id           String   @id @default(cuid())
+  agencyId     String   @unique
+  timezone     String   @default("Asia/Kolkata")
+  currency     String   @default("INR")
+  dateFormat   String   @default("DD/MM/YYYY")
+  timeFormat   String   @default("12h")
+  language     String   @default("en")
+  numberFormat String   @default("en-IN")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  agency       Agency   @relation(fields: [agencyId], references: [id])
+}
+
+model AgencyBrandingSettings {
+  id             String   @id @default(cuid())
+  agencyId       String   @unique
+  primaryColor   String   @default("#3B82F6")
+  secondaryColor String   @default("#64748B")
+  logoUrl        String?
+  faviconUrl     String?
+  brandName      String?
+  tagline        String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  agency         Agency   @relation(fields: [agencyId], references: [id])
+}
+
+model AgencyBankingSettings {
+  id                    String   @id @default(cuid())
+  agencyId              String   @unique
+  bankName              String?
+  accountNumber         String?
+  accountHolderName     String?
+  ifscCode              String?
+  swiftCode             String?
+  upiId                 String?
+  paymentGatewayEnabled Boolean  @default(false)
+  paymentGatewayKey     String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  agency                Agency   @relation(fields: [agencyId], references: [id])
+}
+
+model AgencyComplianceDocument {
+  id           String    @id @default(cuid())
+  agencyId     String
+  documentType String
+  documentName String
+  fileUrl      String
+  expiryDate   DateTime?
+  isVerified   Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  agency       Agency    @relation(fields: [agencyId], references: [id])
+
+  @@index([agencyId])
+}
+
+model UserPreferences {
+  id          String            @id @default(cuid())
+  agencyId    String
+  keycloakSub String
+  theme       ThemePreference   @default(system)
+  language    String            @default("en")
+  region      String            @default("IN")
+  timezone    String            @default("Asia/Kolkata")
+  density     DensityPreference @default(comfortable)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  agency      Agency            @relation(fields: [agencyId], references: [id])
+
+  @@unique([agencyId, keycloakSub])
+  @@index([keycloakSub])
+}
+
+model UserSecuritySettings {
+  id                String    @id @default(cuid())
+  userId            String    @unique
+  lastActivityAt    DateTime?
+  passwordChangedAt DateTime?
+  loginAttempts     Int       @default(0)
+  lockedUntil       DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  user              User      @relation(fields: [userId], references: [id])
+}
+
+model Role {
+  id              String               @id @default(cuid())
+  agencyId        String
+  name            String
+  description     String?
+  isSystemRole    Boolean              @default(false)
+  isActive        Boolean              @default(true)
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  agency          Agency               @relation(fields: [agencyId], references: [id])
+  permissions     RolePermission[]
+  userAssignments UserRoleAssignment[]
+
+  @@unique([agencyId, name])
+  @@index([agencyId])
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  key         String           @unique
+  name        String
+  description String?
+  category    String
+  isSystem    Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  roles       RolePermission[]
+}
+
+model RolePermission {
+  id           String     @id @default(cuid())
+  roleId       String
+  permissionId String
+  createdAt    DateTime   @default(now())
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+  @@index([roleId])
+  @@index([permissionId])
+}
+
+model UserRoleAssignment {
+  id        String   @id @default(cuid())
+  userId    String
+  roleId    String
+  agencyId  String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [keycloakSub])
+  role      Role     @relation(fields: [roleId], references: [id])
+  agency    Agency   @relation(fields: [agencyId], references: [id])
+
+  @@unique([userId, roleId])
+  @@index([agencyId])
+  @@index([roleId])
+  @@index([userId])
+}
+
+model AuditEvent {
+  id         String   @id @default(cuid())
+  agencyId   String
+  userId     String?
+  action     String
+  resource   String
+  resourceId String?
+  details    Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+  user       User?    @relation(fields: [userId], references: [keycloakSub])
+  agency     Agency   @relation(fields: [agencyId], references: [id])
+
+  @@index([agencyId])
+  @@index([userId])
+  @@index([resource])
+  @@index([createdAt])
+}
+
+model Client {
+  id        String   @id
+  name      String
+  email     String   @unique
+  phone     String?
+  company   String?
+  address   String?
+  city      String?
+  country   String?
+  agencyId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime
+
+  @@index([agencyId])
+  @@index([email])
+}
+
+model Itinerary {
+  id            String          @id
+  title         String
+  destination   String
+  startDate     DateTime
+  endDate       DateTime
+  numberOfPax   Int
+  customerName  String
+  customerEmail String
+  customerPhone String?
+  totalCost     Float           @default(0)
+  currency      String          @default("USD")
+  status        ItineraryStatus @default(DRAFT)
+  agencyId      String
+  createdBy     String
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime
+  sentAt        DateTime?
+  approvedAt    DateTime?
+  ItineraryDay  ItineraryDay[]
+
+  @@index([agencyId])
+  @@index([createdAt])
+  @@index([customerEmail])
+  @@index([status])
+}
+
+model ItineraryDay {
+  id          String    @id
+  itineraryId String
+  dayNumber   Int
+  date        DateTime
+  title       String
+  description String?
+  activities  Json
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime
+  Itinerary   Itinerary @relation(fields: [itineraryId], references: [id], onDelete: Cascade)
+
+  @@unique([itineraryId, dayNumber])
+  @@index([itineraryId])
+}
+
+model Enquiry {
+  id                 String            @id @default(cuid())
+  enquiryNumber      String?           @unique
+  tenantId           String
+  agencyId           String?
+  branchId           String?
+  status             String            @default("New")
+  priority           String?
+  title              String
+  assignedCount      Int               @default(0)
+  phoneHash          String?
+  emailHash          String?
+  normalizedPhone    String?
+  normalizedEmail    String?
+  customerNameEnc    String
+  customerPhoneEnc   String
+  customerEmailEnc   String?
+  alternatePhoneEnc  String?
+  customerAddressEnc String?
+  companyNameEnc     String?
+  notesEnc           String?
+  specialRequestsEnc String?
+  destination        String?
+  travelDateStart    DateTime?
+  travelDateEnd      DateTime?
+  flexibleDates      Boolean           @default(false)
+  adultCount         Int               @default(0)
+  childCount         Int               @default(0)
+  infantCount        Int               @default(0)
+  budget             Float?
+  budgetCurrency     String?
+  tripType           String?
+  travelType         String?
+  leadSource         String?
+  tags               String[]          @default([])
+  followUpAt         DateTime?
+  clientKey          String
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  assignees          EnquiryAssignee[]
+  activities         EnquiryActivity[]
+  followUps          EnquiryFollowUp[]
+  proposals          EnquiryProposal[]
+  documents          EnquiryDocument[]
+
+  @@unique([tenantId, phoneHash])
+  @@unique([tenantId, emailHash])
+  @@index([tenantId])
+  @@index([agencyId])
+  @@index([branchId])
+  @@index([status])
+  @@index([priority])
+  @@index([phoneHash])
+  @@index([emailHash])
+  @@index([clientKey])
+  @@index([createdAt])
+}
+
+model EnquiryFollowUp {
+  id              String    @id @default(cuid())
+  tenantId        String
+  enquiryId       String
+  scheduledAt     DateTime
+  channel         String    @default("Call")
+  title           String?
+  notesEnc        String?
+  assignedUserId  String?
+  status          String    @default("PENDING")
+  doneAt          DateTime?
+  createdByUserId String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  enquiry         Enquiry   @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([enquiryId])
+  @@index([scheduledAt])
+  @@index([assignedUserId])
+  @@index([status])
+}
+
+model EnquiryAssignee {
+  id               String   @id @default(cuid())
+  enquiryId        String
+  userId           String
+  assignedByUserId String?
+  assignedAt       DateTime @default(now())
+  isActive         Boolean  @default(true)
+  enquiry          Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+
+  @@unique([enquiryId, userId])
+  @@index([enquiryId])
+  @@index([userId])
+}
+
+model EnquiryActivity {
+  id          String   @id @default(cuid())
+  enquiryId   String
+  type        String
+  message     String?
+  meta        Json?
+  actorUserId String?
+  createdAt   DateTime @default(now())
+  enquiry     Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+
+  @@index([enquiryId])
+}
+
+model EnquiryProposal {
+  id              String                     @id @default(cuid())
+  tenantId        String
+  enquiryId       String
+  branchId        String?
+  title           String
+  status          String                     @default("DRAFT")
+  currency        String?
+  totalAmount     Float?
+  notesEnc        String?
+  createdByUserId String?
+  sentByUserId    String?
+  sentAt          DateTime?
+  acceptedAt      DateTime?
+  declinedAt      DateTime?
+  shareTokenId    String?                    @unique
+  createdAt       DateTime                   @default(now())
+  updatedAt       DateTime                   @updatedAt
+  enquiry         Enquiry                    @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  items           EnquiryProposalItem[]
+  shareToken      EnquiryProposalShareToken?
+
+  @@index([tenantId])
+  @@index([enquiryId])
+  @@index([branchId])
+  @@index([status])
+}
+
+model EnquiryProposalItem {
+  id             String          @id @default(cuid())
+  proposalId     String
+  sortOrder      Int             @default(0)
+  type           String
+  title          String
+  descriptionEnc String?
+  quantity       Float           @default(1)
+  unitPrice      Float           @default(0)
+  taxPercent     Float?          @default(0)
+  total          Float           @default(0)
+  meta           Json?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  proposal       EnquiryProposal @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+
+  @@index([proposalId])
+}
+
+model EnquiryProposalShareToken {
+  id         String          @id @default(cuid())
+  tenantId   String
+  proposalId String          @unique
+  tokenHash  String          @unique
+  expiresAt  DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime        @default(now())
+  proposal   EnquiryProposal @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([tokenHash])
+}
+
+model EnquiryDocument {
+  id               String   @id @default(cuid())
+  tenantId         String
+  enquiryId        String
+  branchId         String?
+  category         String   @default("GENERAL")
+  fileName         String
+  contentType      String?
+  sizeBytes        Int?
+  objectKey        String   @unique
+  uploadedByUserId String?
+  createdAt        DateTime @default(now())
+  enquiry          Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([enquiryId])
+  @@index([branchId])
+}
+
+enum UserRole {
+  SUPERADMIN
+  AGENCY_OWNER
+  AGENCY_ADMIN
+  AGENCY_USER
+}
+
+enum AgencyOnboardingStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum TwoFactorStatus {
+  DISABLED
+  PENDING
+  ENABLED
+}
+
+enum ThemePreference {
+  system
+  light
+  dark
+}
+
+enum DensityPreference {
+  comfortable
+  compact
+}
+
+enum UserStatus {
+  ACTIVE
+  INVITED
+  DISABLED
+}
+
+enum MarkupType {
+  percent
+  fixed
+}
+
+enum WhatsAppProvider {
+  meta
+  gupshup
+  twilio
+  none
+}
+
+enum PaymentProvider {
+  razorpay
+  stripe
+  none
+}
+
+enum EnquirySource {
+  WEBSITE
+  PHONE
+  EMAIL
+  REFERRAL
+  WALK_IN
+  SOCIAL_MEDIA
+}
+
+enum EnquiryStatus {
+  NEW
+  IN_PROGRESS
+  QUOTED
+  CONVERTED
+  LOST
+  CANCELLED
+}
+
+enum ComplianceDocumentCategory {
+  MANDATORY
+  OPTIONAL
+}
+
+enum ComplianceDocumentStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum ItineraryStatus {
+  DRAFT
+  SENT
+  APPROVED
+  REJECTED
+  EXPIRED
+}

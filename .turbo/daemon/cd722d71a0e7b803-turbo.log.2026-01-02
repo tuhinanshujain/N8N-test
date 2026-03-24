@@ -1,0 +1,17 @@
+2026-01-02T09:06:59.969267Z  WARN daemon_server: turborepo_lib::commands::daemon: daemon already running
+2026-01-02T09:12:37.843852Z  WARN daemon_server: turborepo_lib::commands::daemon: daemon already running
+2026-01-02T10:45:11.035569Z  WARN daemon_server: turborepo_lib::commands::daemon: daemon already running
+2026-01-02T10:53:01.873961Z  WARN daemon_server: turborepo_lib::commands::daemon: daemon already running
+2026-01-02T10:54:06.525730Z  WARN daemon_server: turborepo_lib::commands::daemon: daemon already running
+2026-01-02T11:11:32.512983Z  WARN daemon_server: turborepo_lib::commands::daemon: daemon already running
+2026-01-02T11:14:00.378722Z  WARN daemon_server: turborepo_lib::commands::daemon: daemon already running
+2026-01-02T11:15:48.565923Z  INFO turborepo_lib::daemon::server: triggering shutdown
+2026-01-02T11:16:15.970657Z  WARN daemon_server: turborepo_lib::commands::daemon: daemon already running
+2026-01-02T11:21:41.089017Z  WARN daemon_server: turborepo_lib::commands::daemon: daemon already running
+2026-01-02T11:23:27.262517Z  WARN daemon_server: turborepo_lib::commands::daemon: daemon already running
+2026-01-02T11:25:48.069965Z  WARN daemon_server: turborepo_lib::commands::daemon: daemon already running
+2026-01-02T11:26:14.031694Z  WARN daemon_server: turborepo_lib::commands::daemon: daemon already running
+2026-01-02T11:26:35.049774Z  WARN daemon_server: turborepo_lib::commands::daemon: daemon already running
+2026-01-02T11:26:55.245147Z  WARN daemon_server: turborepo_lib::commands::daemon: daemon already running
+2026-01-02T12:39:03.044242Z  WARN daemon_server: turborepo_lib::commands::daemon: daemon already running
+2026-01-02T12:40:47.302922Z  WARN daemon_server: turborepo_lib::commands::daemon: daemon already running

@@ -1,0 +1,16 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../prisma-itinerary-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("ITINERARY_DATABASE_URL")
+}
+
+// Add your Itinerary models here
+model Itinerary {
+  id    String @id @default(cuid())
+  title String
+  // ...
+}

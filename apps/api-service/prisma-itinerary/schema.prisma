@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../prisma-itinerary-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("ITINERARY_DATABASE_URL")
+}
+
+// 1. Fix for the Unhandled Exception in admin.guard.ts
+model UserSecuritySettings {
+  id                        String   @id @default(cuid())
+  userId                    String   @unique
+  loginNotificationsEnabled Boolean  @default(true)
+  twoFactorEnabled          Boolean  @default(false)
+  lastLogin                 DateTime?
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+  
+
+  @@map("user_security_settings")
+}
+
+// 2. Expanded Itinerary Model for a Travel App
+model Itinerary {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  startDate   DateTime?
+  endDate     DateTime?
+  isPublic    Boolean  @default(false)
+  userId      String   // Links the itinerary to a specific user
+  
+  // Relations for a full itinerary module
+  days        Day[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("itineraries")
+}
+
+model Day {
+  id          String     @id @default(cuid())
+  dayNumber   Int
+  itineraryId String
+  itinerary   Itinerary  @relation(fields: [itineraryId], references: [id], onDelete: Cascade)
+  activities  Activity[]
+
+  @@map("itinerary_days")
+}
+
+model Activity {
+  id          String   @id @default(cuid())
+  time        String?  // e.g., "10:00 AM"
+  location    String?
+  note        String?
+  dayId       String
+  day         Day      @relation(fields: [dayId], references: [id], onDelete: Cascade)
+
+  @@map("itinerary_activities")
+}

@@ -1,0 +1,2 @@
+ALTER TABLE "Enquiry" ADD COLUMN "nights" INTEGER;
+ALTER TABLE "Enquiry" ADD COLUMN "days" INTEGER;

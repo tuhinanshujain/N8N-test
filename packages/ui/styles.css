@@ -1,0 +1,145 @@
+:root {
+  --tv-radius-sm: 10px;
+  --tv-radius-md: 12px;
+
+  --tv-font-sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --tv-color-bg: #ffffff;
+  --tv-color-fg: #111827;
+  --tv-color-muted: #6b7280;
+
+  --tv-color-border: #e5e7eb;
+  --tv-color-border-soft: #e2e8f0;
+
+  --tv-color-primary: #ff6b00;
+  --tv-color-primary-hover: #ea580c;
+  --tv-color-primary-soft: rgba(255, 107, 0, 0.12);
+
+  --tv-color-danger: #dc2626;
+  --tv-color-danger-hover: #b91c1c;
+  --tv-color-danger-soft: rgba(220, 38, 38, 0.12);
+}
+
+.tv-font-sans {
+  font-family: var(--tv-font-sans);
+}
+
+.tv-card {
+  background: var(--tv-color-bg);
+  /* Very soft, subtle outline similar to Apple-style pills */
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: 16px;
+}
+
+.tv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  font-family: var(--tv-font-sans);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  border-radius: var(--tv-radius-md);
+  border: 1px solid transparent;
+
+  cursor: pointer;
+  user-select: none;
+  transition: transform 120ms ease, background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+}
+
+.tv-btn__content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  line-height: 1;
+}
+
+.tv-btn__content > svg {
+  display: block;
+}
+
+.tv-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.tv-btn--default {
+  background: var(--tv-color-primary);
+  color: white;
+  box-shadow: 0 8px 18px rgba(17, 24, 39, 0.12);
+}
+
+.tv-btn--default:hover:not(:disabled) {
+  background: var(--tv-color-primary-hover);
+}
+
+.tv-btn--outline {
+  background: var(--tv-color-bg);
+  color: var(--tv-color-fg);
+  border-color: var(--tv-color-border);
+}
+
+.tv-btn--outline:hover:not(:disabled) {
+  border-color: rgba(255, 107, 0, 0.35);
+  color: var(--tv-color-primary-hover);
+  box-shadow: 0 6px 14px rgba(17, 24, 39, 0.08);
+}
+
+.tv-btn--destructive {
+  background: var(--tv-color-danger);
+  color: white;
+  box-shadow: 0 8px 18px rgba(17, 24, 39, 0.12);
+}
+
+.tv-btn--destructive:hover:not(:disabled) {
+  background: var(--tv-color-danger-hover);
+}
+
+.tv-btn--sm {
+  height: 34px;
+  padding: 0 12px;
+  font-size: 12px;
+  border-radius: var(--tv-radius-sm);
+}
+
+.tv-btn--md {
+  height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.tv-btn--lg {
+  height: 44px;
+  padding: 0 18px;
+  font-size: 14px;
+}
+
+.tv-btn--icon {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font-size: 14px;
+}
+
+.tv-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: rgba(255, 255, 255, 0.9);
+  border-radius: 999px;
+  animation: tv-spin 800ms linear infinite;
+}
+
+.tv-btn--outline .tv-spinner {
+  border-color: rgba(17, 24, 39, 0.15);
+  border-top-color: rgba(17, 24, 39, 0.55);
+}
+
+@keyframes tv-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
